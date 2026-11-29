@@ -1,0 +1,65 @@
+# Microsegmentación: por defecto nadie habla con nadie; solo se abren los caminos necesarios.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: denegar-todo
+  namespace: hospital
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: permitir-desde-ingress
+  namespace: hospital
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: ingress-nginx
+    ports:
+    - port: 5000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: signos-hacia-alertas
+  namespace: hospital
+spec:
+  podSelector:
+    matchLabels:
+      app: servicio-alertas
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: api-signos-vitales
+    ports:
+    - port: 5000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: integracion-hacia-historia
+  namespace: hospital
+spec:
+  podSelector:
+    matchLabels:
+      app: api-historia-clinica
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: servicio-integracion
+    ports:
+    - port: 5000

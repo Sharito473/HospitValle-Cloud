@@ -1,0 +1,63 @@
+# Ingress = la puerta de entrada (API Gateway): reparte cada ruta al microservicio correcto
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hospitvalle-ingress
+  namespace: hospital
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - http:
+      paths:
+      - path: /historia(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: api-historia-clinica
+            port:
+              number: 80
+      - path: /signos(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: api-signos-vitales
+            port:
+              number: 80
+      - path: /alertas(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: servicio-alertas
+            port:
+              number: 80
+      - path: /imagenes(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: servicio-imagenes
+            port:
+              number: 80
+      - path: /integracion(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: servicio-integracion
+            port:
+              number: 80
+      - path: /portal(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: portal-administrativo
+            port:
+              number: 80
+      - path: /telemedicina(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: servicio-telemedicina
+            port:
+              number: 80
